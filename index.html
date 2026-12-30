@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Set up OnlyFriends">
+<meta property="og:description" content="Just your close friends' Instagram posts and stories.">
+<link rel="icon" href="icon.png">
+<title>Set up OnlyFriends</title>
+<style>
+  :root { color-scheme: dark; --fg: #f5f5f5; --dim: #a8a8a8; --line: #262626; --blue: #0095f6; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #000; color: var(--fg); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 470px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 28px) 16px calc(env(safe-area-inset-bottom, 0px) + 48px); }
+  .icon { width: 64px; height: 64px; border-radius: 15px; display: block; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 16px 0 8px; }
+  .lead, .fine { color: var(--dim); }
+  ol { list-style: none; padding: 0; margin: 28px 0 0; counter-reset: s; }
+  li { counter-increment: s; position: relative; padding: 20px 0 20px 44px; border-top: 1px solid var(--line); }
+  li::before { content: counter(s); position: absolute; left: 0; top: 20px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--line); font-weight: 600; font-size: 14px; line-height: 28px; text-align: center; }
+  h2 { font-size: 17px; margin-bottom: 4px; }
+  li p { color: var(--dim); }
+  li p + p { margin-top: 8px; }
+  b { color: var(--fg); font-weight: 600; }
+  .btn { display: block; width: 100%; margin-top: 14px; padding: 13px 16px; border: 0; border-radius: 10px; background: var(--blue);
+    color: #fff; font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+  .btn.quiet { background: var(--line); }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .note { margin-top: 20px; padding: 14px 16px; border-radius: 10px; background: #1c1c1c; }
+  .state { margin-top: 10px; font-size: 14px; min-height: 21px; }
+  html[data-onlyfriends-installed] .state { color: #58c46b; }
+  html[data-onlyfriends-installed] .before { display: none; }
+  .fine { font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .fine p + p { margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon.png" alt="">
+  <h1>Instagram, with only your friends</h1>
+  <p class="lead">Pick your close friends and see just their posts and stories. Setup takes a few minutes, once.</p>
+  <p class="note" id="wrong" hidden></p>
+
+  <ol>
+    <li>
+      <h2>Get the free Userscripts app</h2>
+      <p>It lets Safari run OnlyFriends. Install it, open it once, then come back to this page.</p>
+      <a class="btn" href="https://apps.apple.com/us/app/userscripts/id1463298887">Open the App Store</a>
+    </li>
+    <li>
+      <h2>Turn it on in Safari</h2>
+      <p>Open the Settings app, then go to <b>Apps</b>, <b>Safari</b>, <b>Extensions</b>, <b>Userscripts</b>, and switch it on.</p>
+      <p>On an older iPhone version, <b>Safari</b> is in the main Settings list instead of under Apps.</p>
+    </li>
+    <li>
+      <h2>Add OnlyFriends</h2>
+      <p class="before">The button below shows a page of code. On that page, tap the menu button at the left of Safari's address bar, tap <b>Userscripts</b>, then tap the message offering to install.</p>
+      <p class="before">If Safari asks for access, choose <b>Always Allow</b> for <b>this website</b>. Then come back here and check.</p>
+      <a class="btn before" href="onlyfriends.user.js">Add OnlyFriends</a>
+      <button class="btn quiet before" type="button" id="check">Check that it worked</button>
+      <p class="state" role="status" id="state"></p>
+    </li>
+    <li>
+      <h2>Open Instagram in Safari</h2>
+      <p><b>Type</b> <b>instagram.com</b> into Safari's address bar. Tapping a link would open the Instagram app instead.</p>
+      <p>Sign in, and choose <b>Always Allow</b> for <b>this website</b> if Safari asks about Userscripts. Then reload the page and pick your friends.</p>
+    </li>
+    <li>
+      <h2>Save it for next time</h2>
+      <p>On your new feed, tap the menu button in Safari's address bar, then <b>Add to Bookmarks</b>. Open it from there whenever you want to catch up.</p>
+    </li>
+  </ol>
+
+  <div class="fine">
+    <p>OnlyFriends uses your own Instagram sign-in, on your phone. Your password, friend list and feed aren't sent to whoever invited you.</p>
+    <p>It isn't made or approved by Instagram, which could limit accounts that use tools like this.</p>
+    <p>To stop using it, switch off Userscripts in Safari's extensions.</p>
+  </div>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement, state = document.getElementById("state"), wrong = document.getElementById("wrong");
+    var KEY = "onlyfriends-checked";
+    function installed() {
+      if (!root.hasAttribute("data-onlyfriends-installed")) return false;
+      state.textContent = "OnlyFriends is added. On to the next step.";
+      return true;
+    }
+    // The script marks this page when it runs, so checking means loading the page again.
+    document.getElementById("check").addEventListener("click", function () {
+      try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+      location.reload();
+    });
+    var asked = false;
+    try { asked = sessionStorage.getItem(KEY) === "1"; sessionStorage.removeItem(KEY); } catch (e) {}
+    if (!installed()) {
+      new MutationObserver(installed).observe(root, { attributes: true, attributeFilter: ["data-onlyfriends-installed"] });
+      if (asked) {
+        state.scrollIntoView({ block: "center" });
+        setTimeout(function () {
+          if (!installed()) state.textContent = "Not found yet. Make sure Userscripts is on and allowed for this website, then try adding it again.";
+        }, 1200);
+      }
+    } else if (asked) state.scrollIntoView({ block: "center" });
+
+    var ua = navigator.userAgent;
+    var apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var text = "";
+    if (!apple) text = "These steps are for an iPhone. Open this page there, in Safari.";
+    else if (/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|Instagram|FBAN|FBAV|GSA\//.test(ua)) text = "This page is open in another app. Copy its address and open it in Safari to continue.";
+    if (text) { wrong.textContent = text; wrong.hidden = false; }
+  })();
+</script>
+</body>
+</html>
